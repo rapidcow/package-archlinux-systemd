@@ -1,14 +1,65 @@
-From 75f224c3700603b8bd5e27a90d424a8e12d13796 Mon Sep 17 00:00:00 2001
+From 2b75e33fdbaf8155e0694e759824a79d7d0bc007 Mon Sep 17 00:00:00 2001
 From: Ethan Meng <ethan@rapidcow.org>
 Date: Fri, 20 Jun 2025 09:31:14 +0800
 Subject: [PATCH] Add FONT_DOUBLE to systemd-vconsole-setup
 
 ---
- src/vconsole/vconsole-setup.c | 8 +++++++-
- 1 file changed, 7 insertions(+), 1 deletion(-)
+ man/vconsole.conf.xml         | 21 ++++++++++++++++++---
+ src/vconsole/vconsole-setup.c | 17 +++++++++++++----
+ 2 files changed, 31 insertions(+), 7 deletions(-)
 
+diff --git a/man/vconsole.conf.xml b/man/vconsole.conf.xml
+index 5b3524d7290..86fab68861e 100644
+--- a/man/vconsole.conf.xml
++++ b/man/vconsole.conf.xml
+@@ -87,10 +87,15 @@
+         <term><varname>FONT_MAP=</varname></term>
+         <term><varname>FONT_UNIMAP=</varname></term>
+ 
+-        <listitem><para>Configures the console font, the console map
++        <listitem><para>Configures the console font, the console map,
+         and the unicode font map.</para></listitem>
+       </varlistentry>
+ 
++      <varlistentry>
++        <term><varname>FONT_DOUBLE=</varname></term>
++
++        <listitem><para>Toggles double size font.  This is a patched extension. :)</para></listitem>
++      </varlistentry>
+     </variablelist>
+   </refsect1>
+ 
+@@ -115,9 +120,10 @@
+         <term><varname>vconsole.font=</varname></term>
+         <term><varname>vconsole.font_map=</varname></term>
+         <term><varname>vconsole.font_unimap=</varname></term>
++        <term><varname>vconsole.font_double==</varname></term>
+ 
+-        <listitem><para>Overrides <varname>FONT=</varname>, <varname>FONT_MAP=</varname>, and
+-        <varname>FONT_UNIMAP=</varname>.</para>
++        <listitem><para>Overrides <varname>FONT=</varname>, <varname>FONT_MAP=</varname>,
++        <varname>FONT_UNIMAP=</varname>, and <varname>FONT_DOUBLE=</varname>.</para>
+ 
+         <xi:include href="version-info.xml" xpointer="v232"/></listitem>
+       </varlistentry>
+@@ -136,6 +142,15 @@
+ FONT=eurlatgr</programlisting>
+     </example>
+ 
++    <example>
++      <title>Ethan's favorite font</title>
++
++      <para><filename>/etc/vconsole.conf</filename>:</para>
++
++      <programlisting>FONT=default8x9
++FONT_DOUBLE=1</programlisting>
++    </example>
++
+   </refsect1>
+ 
+   <refsect1>
 diff --git a/src/vconsole/vconsole-setup.c b/src/vconsole/vconsole-setup.c
-index ba742dda69e..e80205119bc 100644
+index ba742dda69e..3c9c7f05c0e 100644
 --- a/src/vconsole/vconsole-setup.c
 +++ b/src/vconsole/vconsole-setup.c
 @@ -45,6 +45,7 @@ typedef enum VCMeta {
@@ -35,7 +86,37 @@ index ba742dda69e..e80205119bc 100644
  };
  
  static void context_done(Context *c) {
-@@ -331,7 +334,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
+@@ -119,7 +122,8 @@ static int context_read_creds(Context *c) {
+                         vc_meta_names[VC_KEYMAP_TOGGLE], &v.config[VC_KEYMAP_TOGGLE],
+                         vc_meta_names[VC_FONT],          &v.config[VC_FONT],
+                         vc_meta_names[VC_FONT_MAP],      &v.config[VC_FONT_MAP],
+-                        vc_meta_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP]);
++                        vc_meta_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP],
++                        vc_meta_names[VC_FONT_DOUBLE],   &v.config[VC_FONT_DOUBLE]);
+         if (r < 0)
+                 log_warning_errno(r, "Failed to import credentials, ignoring: %m");
+ 
+@@ -139,7 +143,8 @@ static int context_read_env(Context *c) {
+                         vc_env_names[VC_KEYMAP_TOGGLE], &v.config[VC_KEYMAP_TOGGLE],
+                         vc_env_names[VC_FONT],          &v.config[VC_FONT],
+                         vc_env_names[VC_FONT_MAP],      &v.config[VC_FONT_MAP],
+-                        vc_env_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP]);
++                        vc_env_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP],
++                        vc_env_names[VC_FONT_DOUBLE],   &v.config[VC_FONT_DOUBLE]);
+         if (r < 0) {
+                 if (r != -ENOENT)
+                         log_warning_errno(r, "Failed to read /etc/vconsole.conf, ignoring: %m");
+@@ -165,7 +170,8 @@ static int context_read_proc_cmdline(Context *c) {
+                         vc_meta_names[VC_FONT_UNIMAP],          &v.config[VC_FONT_UNIMAP],
+                         vc_meta_compat_names[VC_KEYMAP_TOGGLE], &w.config[VC_KEYMAP_TOGGLE],
+                         vc_meta_compat_names[VC_FONT_MAP],      &w.config[VC_FONT_MAP],
+-                        vc_meta_compat_names[VC_FONT_UNIMAP],   &w.config[VC_FONT_UNIMAP]);
++                        vc_meta_compat_names[VC_FONT_UNIMAP],   &w.config[VC_FONT_UNIMAP],
++                        vc_meta_compat_names[VC_FONT_DOUBLE],   &w.config[VC_FONT_DOUBLE]);
+         if (r < 0) {
+                 if (r != -ENOENT)
+                         log_warning_errno(r, "Failed to read /proc/cmdline, ignoring: %m");
+@@ -331,7 +337,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
  }
  
  static int font_load_and_wait(const char *vc, Context *c) {
@@ -44,7 +125,7 @@ index ba742dda69e..e80205119bc 100644
          unsigned i = 0;
          pid_t pid;
          int r;
-@@ -342,6 +345,7 @@ static int font_load_and_wait(const char *vc, Context *c) {
+@@ -342,6 +348,7 @@ static int font_load_and_wait(const char *vc, Context *c) {
          font = context_get_config(c, VC_FONT);
          map = context_get_config(c, VC_FONT_MAP);
          unimap = context_get_config(c, VC_FONT_UNIMAP);
@@ -52,11 +133,11 @@ index ba742dda69e..e80205119bc 100644
  
          /* Any part can be set independently */
          if (!font && !map && !unimap)
-@@ -358,6 +362,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+@@ -358,6 +365,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
                  args[i++] = "-u";
                  args[i++] = unimap;
          }
-+        if (!isempty(doublesize) && strcmp("0", doublesize))
++        if (!isempty(doublesize) && strcmp("0", doublesize) && strcmp("no", doublesize))
 +                args[i++] = "-d";
          if (font)
                  args[i++] = font;

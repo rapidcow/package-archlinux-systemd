@@ -1,4 +1,4 @@
-From a1ea98b7abad9856b06f8a9e03f5ee06ebda3cbf Mon Sep 17 00:00:00 2001
+From 2c28944b136c8cd635416c2864ab7fc3dfe69c3c Mon Sep 17 00:00:00 2001
 From: Ethan Meng <ethan@rapidcow.org>
 Date: Sat, 20 Sep 2025 17:05:27 -0500
 Subject: [PATCH] Document FONT_DOUBLE's boot param separately
@@ -9,7 +9,7 @@ This reverts a previous hunk and corrects a typo I made. :)
  1 file changed, 11 insertions(+), 4 deletions(-)
 
 diff --git a/man/vconsole.conf.xml b/man/vconsole.conf.xml
-index 86fab68861e..813c1b5180b 100644
+index 86fab68861e..1a7ad171349 100644
 --- a/man/vconsole.conf.xml
 +++ b/man/vconsole.conf.xml
 @@ -120,13 +120,20 @@
@@ -31,7 +31,7 @@ index 86fab68861e..813c1b5180b 100644
 +
 +        <listitem><para>Overrides <varname>FONT_DOUBLE=</varname>.
 +        This too is a patched extension.  A dotted version is also
-+        accepted because I think that looks cool.</para>
++        accepted because I think that looks cool.</para></listitem>
 +      </varlistentry>
      </variablelist>
    </refsect1>

@@ -1,12 +1,12 @@
-From 2c9a97bc56479dd0ac8e023f4e79c28fb830af0a Mon Sep 17 00:00:00 2001
+From 35a46c7eebd5e8ccff510d2a8e6f02828aace229 Mon Sep 17 00:00:00 2001
 From: Ethan Meng <ethan@rapidcow.org>
 Date: Fri, 20 Jun 2025 09:31:14 +0800
 Subject: [PATCH] Add FONT_DOUBLE to systemd-vconsole-setup
 
 ---
  man/vconsole.conf.xml         | 21 ++++++++++++++++++---
- src/vconsole/vconsole-setup.c | 17 +++++++++++++----
- 2 files changed, 31 insertions(+), 7 deletions(-)
+ src/vconsole/vconsole-setup.c | 18 +++++++++++++-----
+ 2 files changed, 31 insertions(+), 8 deletions(-)
 
 diff --git a/man/vconsole.conf.xml b/man/vconsole.conf.xml
 index 5b3524d7290..86fab68861e 100644
@@ -59,7 +59,7 @@ index 5b3524d7290..86fab68861e 100644
  
    <refsect1>
 diff --git a/src/vconsole/vconsole-setup.c b/src/vconsole/vconsole-setup.c
-index 024a0fd3a21..17cbf4e9298 100644
+index 024a0fd3a21..45bc067734b 100644
 --- a/src/vconsole/vconsole-setup.c
 +++ b/src/vconsole/vconsole-setup.c
 @@ -36,6 +36,7 @@ typedef struct Context {
@@ -94,7 +94,7 @@ index 024a0fd3a21..17cbf4e9298 100644
                          "vconsole.font",          &v.font,
                          "vconsole.font_map",      &v.font_map,
                          "vconsole.font_unimap",   &v.font_unimap,
-+                        "vconsole.font_double",   &v.font_double
++                        "vconsole.font_double",   &v.font_double,
                          /* compatibility with obsolete multiple-dot scheme */
                          "vconsole.keymap.toggle", &w.keymap_toggle,
                          "vconsole.font.map",      &w.font_map,

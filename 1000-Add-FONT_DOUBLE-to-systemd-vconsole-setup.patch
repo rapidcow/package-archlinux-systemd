@@ -1,4 +1,4 @@
-From 04d87abac0489eccb5112f17d973929f8899893a Mon Sep 17 00:00:00 2001
+From 2c9a97bc56479dd0ac8e023f4e79c28fb830af0a Mon Sep 17 00:00:00 2001
 From: Ethan Meng <ethan@rapidcow.org>
 Date: Fri, 20 Jun 2025 09:31:14 +0800
 Subject: [PATCH] Add FONT_DOUBLE to systemd-vconsole-setup
@@ -59,7 +59,7 @@ index 5b3524d7290..86fab68861e 100644
  
    <refsect1>
 diff --git a/src/vconsole/vconsole-setup.c b/src/vconsole/vconsole-setup.c
-index 024a0fd3a21..58e71b30ca5 100644
+index 024a0fd3a21..17cbf4e9298 100644
 --- a/src/vconsole/vconsole-setup.c
 +++ b/src/vconsole/vconsole-setup.c
 @@ -36,6 +36,7 @@ typedef struct Context {
@@ -90,7 +90,11 @@ index 024a0fd3a21..58e71b30ca5 100644
          if (r < 0) {
                  if (r != -ENOENT)
                          log_warning_errno(r, "Failed to read /etc/vconsole.conf, ignoring: %m");
-@@ -129,7 +132,8 @@ static int context_read_proc_cmdline(Context *c) {
+@@ -126,10 +129,12 @@ static int context_read_proc_cmdline(Context *c) {
+                         "vconsole.font",          &v.font,
+                         "vconsole.font_map",      &v.font_map,
+                         "vconsole.font_unimap",   &v.font_unimap,
++                        "vconsole.font_double",   &v.font_double
                          /* compatibility with obsolete multiple-dot scheme */
                          "vconsole.keymap.toggle", &w.keymap_toggle,
                          "vconsole.font.map",      &w.font_map,
@@ -100,7 +104,7 @@ index 024a0fd3a21..58e71b30ca5 100644
          if (r < 0) {
                  if (r != -ENOENT)
                          log_warning_errno(r, "Failed to read /proc/cmdline, ignoring: %m");
-@@ -298,7 +302,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
+@@ -298,7 +303,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
  }
  
  static int font_load_and_wait(const char *vc, Context *c) {
@@ -109,7 +113,7 @@ index 024a0fd3a21..58e71b30ca5 100644
          unsigned i = 0;
          pid_t pid;
          int r;
-@@ -309,7 +313,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+@@ -309,7 +314,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
          const char
                  *font = empty_to_null(c->font),
                  *font_map = empty_to_null(c->font_map),
@@ -119,7 +123,7 @@ index 024a0fd3a21..58e71b30ca5 100644
  
          /* Any part can be set independently */
          if (!font && !font_map && !font_unimap)
-@@ -326,6 +331,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+@@ -326,6 +332,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
                  args[i++] = "-u";
                  args[i++] = font_unimap;
          }

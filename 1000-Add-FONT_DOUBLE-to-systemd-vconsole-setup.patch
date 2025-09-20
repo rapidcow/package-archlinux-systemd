@@ -1,4 +1,4 @@
-From 2b75e33fdbaf8155e0694e759824a79d7d0bc007 Mon Sep 17 00:00:00 2001
+From 04d87abac0489eccb5112f17d973929f8899893a Mon Sep 17 00:00:00 2001
 From: Ethan Meng <ethan@rapidcow.org>
 Date: Fri, 20 Jun 2025 09:31:14 +0800
 Subject: [PATCH] Add FONT_DOUBLE to systemd-vconsole-setup
@@ -59,89 +59,72 @@ index 5b3524d7290..86fab68861e 100644
  
    <refsect1>
 diff --git a/src/vconsole/vconsole-setup.c b/src/vconsole/vconsole-setup.c
-index ba742dda69e..3c9c7f05c0e 100644
+index 024a0fd3a21..58e71b30ca5 100644
 --- a/src/vconsole/vconsole-setup.c
 +++ b/src/vconsole/vconsole-setup.c
-@@ -45,6 +45,7 @@ typedef enum VCMeta {
-         VC_FONT,
-         VC_FONT_MAP,
-         VC_FONT_UNIMAP,
-+        VC_FONT_DOUBLE,
-         _VC_META_MAX,
-         _VC_META_INVALID = -EINVAL,
- } VCMeta;
-@@ -59,6 +60,7 @@ static const char * const vc_meta_names[_VC_META_MAX] = {
-         [VC_FONT]          = "vconsole.font",
-         [VC_FONT_MAP]      = "vconsole.font_map",
-         [VC_FONT_UNIMAP]   = "vconsole.font_unimap",
-+        [VC_FONT_DOUBLE]   = "vconsole.font_double",
- };
- 
- /* compatibility with obsolete multiple-dot scheme */
-@@ -74,6 +76,7 @@ static const char * const vc_env_names[_VC_META_MAX] = {
-         [VC_FONT]          = "FONT",
-         [VC_FONT_MAP]      = "FONT_MAP",
-         [VC_FONT_UNIMAP]   = "FONT_UNIMAP",
-+        [VC_FONT_DOUBLE]   = "FONT_DOUBLE",
- };
+@@ -36,6 +36,7 @@ typedef struct Context {
+         char *font;
+         char *font_map;
+         char *font_unimap;
++        char *font_double;
+ } Context;
  
  static void context_done(Context *c) {
-@@ -119,7 +122,8 @@ static int context_read_creds(Context *c) {
-                         vc_meta_names[VC_KEYMAP_TOGGLE], &v.config[VC_KEYMAP_TOGGLE],
-                         vc_meta_names[VC_FONT],          &v.config[VC_FONT],
-                         vc_meta_names[VC_FONT_MAP],      &v.config[VC_FONT_MAP],
--                        vc_meta_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP]);
-+                        vc_meta_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP],
-+                        vc_meta_names[VC_FONT_DOUBLE],   &v.config[VC_FONT_DOUBLE]);
+@@ -82,7 +83,8 @@ static int context_read_creds(Context *c) {
+                         "vconsole.keymap_toggle", &v.keymap_toggle,
+                         "vconsole.font",          &v.font,
+                         "vconsole.font_map",      &v.font_map,
+-                        "vconsole.font_unimap",   &v.font_unimap);
++                        "vconsole.font_unimap",   &v.font_unimap,
++                        "vconsole.font_double",   &v.font_double);
          if (r < 0)
                  log_warning_errno(r, "Failed to import credentials, ignoring: %m");
  
-@@ -139,7 +143,8 @@ static int context_read_env(Context *c) {
-                         vc_env_names[VC_KEYMAP_TOGGLE], &v.config[VC_KEYMAP_TOGGLE],
-                         vc_env_names[VC_FONT],          &v.config[VC_FONT],
-                         vc_env_names[VC_FONT_MAP],      &v.config[VC_FONT_MAP],
--                        vc_env_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP]);
-+                        vc_env_names[VC_FONT_UNIMAP],   &v.config[VC_FONT_UNIMAP],
-+                        vc_env_names[VC_FONT_DOUBLE],   &v.config[VC_FONT_DOUBLE]);
+@@ -102,7 +104,8 @@ static int context_read_env(Context *c) {
+                         "KEYMAP_TOGGLE", &v.keymap_toggle,
+                         "FONT",          &v.font,
+                         "FONT_MAP",      &v.font_map,
+-                        "FONT_UNIMAP",   &v.font_unimap);
++                        "FONT_UNIMAP",   &v.font_unimap,
++                        "FONT_DOUBLE",   &v.font_double);
          if (r < 0) {
                  if (r != -ENOENT)
                          log_warning_errno(r, "Failed to read /etc/vconsole.conf, ignoring: %m");
-@@ -165,7 +170,8 @@ static int context_read_proc_cmdline(Context *c) {
-                         vc_meta_names[VC_FONT_UNIMAP],          &v.config[VC_FONT_UNIMAP],
-                         vc_meta_compat_names[VC_KEYMAP_TOGGLE], &w.config[VC_KEYMAP_TOGGLE],
-                         vc_meta_compat_names[VC_FONT_MAP],      &w.config[VC_FONT_MAP],
--                        vc_meta_compat_names[VC_FONT_UNIMAP],   &w.config[VC_FONT_UNIMAP]);
-+                        vc_meta_compat_names[VC_FONT_UNIMAP],   &w.config[VC_FONT_UNIMAP],
-+                        vc_meta_compat_names[VC_FONT_DOUBLE],   &w.config[VC_FONT_DOUBLE]);
+@@ -129,7 +132,8 @@ static int context_read_proc_cmdline(Context *c) {
+                         /* compatibility with obsolete multiple-dot scheme */
+                         "vconsole.keymap.toggle", &w.keymap_toggle,
+                         "vconsole.font.map",      &w.font_map,
+-                        "vconsole.font.unimap",   &w.font_unimap);
++                        "vconsole.font.unimap",   &w.font_unimap,
++                        "vconsole.font.double",   &w.font_double);
          if (r < 0) {
                  if (r != -ENOENT)
                          log_warning_errno(r, "Failed to read /proc/cmdline, ignoring: %m");
-@@ -331,7 +337,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
+@@ -298,7 +302,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
  }
  
  static int font_load_and_wait(const char *vc, Context *c) {
--        const char *font, *map, *unimap, *args[9];
-+        const char *font, *map, *unimap, *doublesize, *args[10];
+-        const char* args[9];
++        const char* args[10];
          unsigned i = 0;
          pid_t pid;
          int r;
-@@ -342,6 +348,7 @@ static int font_load_and_wait(const char *vc, Context *c) {
-         font = context_get_config(c, VC_FONT);
-         map = context_get_config(c, VC_FONT_MAP);
-         unimap = context_get_config(c, VC_FONT_UNIMAP);
-+        doublesize = context_get_config(c, VC_FONT_DOUBLE);
+@@ -309,7 +313,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+         const char
+                 *font = empty_to_null(c->font),
+                 *font_map = empty_to_null(c->font_map),
+-                *font_unimap = empty_to_null(c->font_unimap);
++                *font_unimap = empty_to_null(c->font_unimap),
++                *font_double = empty_to_null(c->font_double);
  
          /* Any part can be set independently */
-         if (!font && !map && !unimap)
-@@ -358,6 +365,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+         if (!font && !font_map && !font_unimap)
+@@ -326,6 +331,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
                  args[i++] = "-u";
-                 args[i++] = unimap;
+                 args[i++] = font_unimap;
          }
-+        if (!isempty(doublesize) && strcmp("0", doublesize) && strcmp("no", doublesize))
++        if (!isempty(font_double) && strcmp("0", font_double) && strcmp("no", font_double))
 +                args[i++] = "-d";
          if (font)
                  args[i++] = font;
          args[i++] = NULL;
--- 
-2.50.0
-

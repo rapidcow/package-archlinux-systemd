@@ -41,6 +41,7 @@ validpgpkeys=('63CDA1E5D3FC22B998D20DD6327F26951A015CC4'  # Lennart Poettering <
 source=("git+https://github.com/systemd/systemd#tag=v${pkgver/rc/-rc}?signed"
         '0001-Use-Arch-Linux-device-access-groups.patch'
         '1000-Add-FONT_DOUBLE-to-systemd-vconsole-setup.patch'
+        '1001-Document-FONT_DOUBLE-s-boot-param-separately.patch'
         # bootloader files
         'arch.conf'
         'loader.conf'
@@ -62,7 +63,8 @@ source=("git+https://github.com/systemd/systemd#tag=v${pkgver/rc/-rc}?signed"
         '30-systemd-update.hook')
 sha512sums=('4703b54464ae42acb9e8b2a123f9e76cbe94b03c416292a95b9a8eb282eb2908e0499294b8c7f9bbb7946147e9379db7b277d1c277a08ee00f92f8d0eff33330'
             'beb15210d8afe69e1e47c99a81da5967428ccc64ece85b8a843333cb741eda061ae7a91a79cec8a1136a624e93e63140013986499589bf10edcc52d865729377'
-            'cdf44b31d2901e608da7e5d753d397afa38454c013ff55cba4ddda8af86f3d0b450d7caede0ecee721c4a1bde2718c43e0a8b0b86167870d1edf6475ab3f2e51'
+            '7da85f065a62f1421ca3aff9d97fba862d4ba68ebf9da0eeef84391e70c6bf9c6d23e9562e17aa3df607a2a60f0feb8e38b35865873ab3cbb42aa45f9b3efc28'
+            '84bfbc8b775bb05e7ea7708a6cf3eb3332ddf6a09d5022daee8433b9f0393852ea836df8d80945062a017d0ae05072c7d4a0a65c1d61a1cdf16afe5e1ef59dca'
             '61032d29241b74a0f28446f8cf1be0e8ec46d0847a61dadb2a4f096e8686d5f57fe5c72bcf386003f6520bc4b5856c32d63bf3efe7eb0bc0deefc9f68159e648'
             '3194d1f8bff31b88a79657df83632b9224b66ca2cf8fd806a3ef35cf7a43f46c09c57f3dfd02256a99b6514a8f789b7d3bcfd7e17e00e34aa55ff0c6cedb5f01'
             '5a1d78b5170da5abe3d18fdf9f2c3a4d78f15ba7d1ee9ec2708c4c9c2e28973469bc19386f70b3cf32ffafbe4fcc4303e5ebbd6d5187a1df3314ae0965b25e75'
@@ -110,8 +112,9 @@ prepare() {
 
   # Replace cdrom/dialout/tape groups with optical/uucp/storage
   patch -Np1 -i ../0001-Use-Arch-Linux-device-access-groups.patch
-  # Ethan's patch!
+  # Ethan's patches!
   patch -Np1 -i ../1000-Add-FONT_DOUBLE-to-systemd-vconsole-setup.patch
+  patch -Np1 -i ../1001-Document-FONT_DOUBLE-s-boot-param-separately.patch
 
   # return if not a git repository
   if ! git status >/dev/null 2>&1; then

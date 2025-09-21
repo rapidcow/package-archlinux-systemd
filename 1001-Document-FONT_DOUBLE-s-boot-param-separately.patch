@@ -1,4 +1,4 @@
-From 2c28944b136c8cd635416c2864ab7fc3dfe69c3c Mon Sep 17 00:00:00 2001
+From a1a4abca6a852e653a6422803f6bd42c3f1b4ea3 Mon Sep 17 00:00:00 2001
 From: Ethan Meng <ethan@rapidcow.org>
 Date: Sat, 20 Sep 2025 17:05:27 -0500
 Subject: [PATCH] Document FONT_DOUBLE's boot param separately

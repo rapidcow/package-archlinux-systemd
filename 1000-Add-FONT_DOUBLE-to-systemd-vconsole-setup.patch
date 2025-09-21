@@ -5,8 +5,8 @@ Subject: [PATCH] Add FONT_DOUBLE to systemd-vconsole-setup
 
 ---
  man/vconsole.conf.xml         | 21 ++++++++++++++++++---
- src/vconsole/vconsole-setup.c | 18 +++++++++++++-----
- 2 files changed, 31 insertions(+), 8 deletions(-)
+ src/vconsole/vconsole-setup.c | 19 ++++++++++++++-----
+ 2 files changed, 32 insertions(+), 8 deletions(-)
 
 diff --git a/man/vconsole.conf.xml b/man/vconsole.conf.xml
 index 5b3524d7290..86fab68861e 100644
@@ -59,7 +59,7 @@ index 5b3524d7290..86fab68861e 100644
  
    <refsect1>
 diff --git a/src/vconsole/vconsole-setup.c b/src/vconsole/vconsole-setup.c
-index 024a0fd3a21..45bc067734b 100644
+index 024a0fd3a21..9708c1a90c2 100644
 --- a/src/vconsole/vconsole-setup.c
 +++ b/src/vconsole/vconsole-setup.c
 @@ -36,6 +36,7 @@ typedef struct Context {
@@ -70,7 +70,15 @@ index 024a0fd3a21..45bc067734b 100644
  } Context;
  
  static void context_done(Context *c) {
-@@ -82,7 +83,8 @@ static int context_read_creds(Context *c) {
+@@ -69,6 +70,7 @@ static void context_merge_config(
+         context_merge(dst, src, src_compat, font);
+         context_merge(dst, src, src_compat, font_map);
+         context_merge(dst, src, src_compat, font_unimap);
++        context_merge(dst, src, src_compat, font_double);
+ }
+ 
+ static int context_read_creds(Context *c) {
+@@ -82,7 +84,8 @@ static int context_read_creds(Context *c) {
                          "vconsole.keymap_toggle", &v.keymap_toggle,
                          "vconsole.font",          &v.font,
                          "vconsole.font_map",      &v.font_map,
@@ -80,7 +88,7 @@ index 024a0fd3a21..45bc067734b 100644
          if (r < 0)
                  log_warning_errno(r, "Failed to import credentials, ignoring: %m");
  
-@@ -102,7 +104,8 @@ static int context_read_env(Context *c) {
+@@ -102,7 +105,8 @@ static int context_read_env(Context *c) {
                          "KEYMAP_TOGGLE", &v.keymap_toggle,
                          "FONT",          &v.font,
                          "FONT_MAP",      &v.font_map,
@@ -90,7 +98,7 @@ index 024a0fd3a21..45bc067734b 100644
          if (r < 0) {
                  if (r != -ENOENT)
                          log_warning_errno(r, "Failed to read /etc/vconsole.conf, ignoring: %m");
-@@ -126,10 +129,12 @@ static int context_read_proc_cmdline(Context *c) {
+@@ -126,10 +130,12 @@ static int context_read_proc_cmdline(Context *c) {
                          "vconsole.font",          &v.font,
                          "vconsole.font_map",      &v.font_map,
                          "vconsole.font_unimap",   &v.font_unimap,
@@ -104,7 +112,7 @@ index 024a0fd3a21..45bc067734b 100644
          if (r < 0) {
                  if (r != -ENOENT)
                          log_warning_errno(r, "Failed to read /proc/cmdline, ignoring: %m");
-@@ -298,7 +303,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
+@@ -298,7 +304,7 @@ static int keyboard_load_and_wait(const char *vc, Context *c, bool utf8) {
  }
  
  static int font_load_and_wait(const char *vc, Context *c) {
@@ -113,7 +121,7 @@ index 024a0fd3a21..45bc067734b 100644
          unsigned i = 0;
          pid_t pid;
          int r;
-@@ -309,7 +314,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+@@ -309,7 +315,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
          const char
                  *font = empty_to_null(c->font),
                  *font_map = empty_to_null(c->font_map),
@@ -123,7 +131,7 @@ index 024a0fd3a21..45bc067734b 100644
  
          /* Any part can be set independently */
          if (!font && !font_map && !font_unimap)
-@@ -326,6 +332,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
+@@ -326,6 +333,8 @@ static int font_load_and_wait(const char *vc, Context *c) {
                  args[i++] = "-u";
                  args[i++] = font_unimap;
          }

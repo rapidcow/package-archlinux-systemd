@@ -18,8 +18,8 @@ pkgname=('systemd'
 # Upstream versioning is incompatible with pacman's version comparisons, one
 # way or another. We use proper version for pacman here (no dash for rc
 # release!), and change in source array below.
-pkgver=258
-pkgrel=4
+pkgver=258.1
+pkgrel=1
 arch=('x86_64')
 license=('LGPL-2.1-or-later')
 url='https://www.github.com/systemd/systemd'
@@ -61,7 +61,7 @@ source=("git+https://github.com/systemd/systemd#tag=v${pkgver/rc/-rc}?signed"
         '30-systemd-tmpfiles.hook'
         '30-systemd-udev-reload.hook'
         '30-systemd-update.hook')
-sha512sums=('4703b54464ae42acb9e8b2a123f9e76cbe94b03c416292a95b9a8eb282eb2908e0499294b8c7f9bbb7946147e9379db7b277d1c277a08ee00f92f8d0eff33330'
+sha512sums=('fa8330f7f5e3a97309399703c784a12a975c139d01882d1cd089c9b102467f7edd01845ddef765b3f06812b270bb77b6b6564f9a2af81081079d27d2ee9d1b43'
             'beb15210d8afe69e1e47c99a81da5967428ccc64ece85b8a843333cb741eda061ae7a91a79cec8a1136a624e93e63140013986499589bf10edcc52d865729377'
             'f64ddcf86b784d039830e3c26a0614eb65c2b33f52f4bf52f65aef5ec1fd20feda7af5f391bc83be9d74615325270ee02f2f1811e856c88c07a9a747e722d262'
             'b172ec1324291ad8021be95c5527c09a6d0a0c6d3bf6c227e90200cda99594cfc398eeb68d66f214a417aed0e11400e34597c1c777174dac02fb6ac568ed51bb'
@@ -99,22 +99,6 @@ if [ -f /.build/build.dist ] && [ -d /usr/src/packages/SOURCES ] &&  [ -d /usr/s
 fi
 
 _backports=(
-  # virt: revert to detect chroot by comparing with / rather than /proc/PID/root
-  # https://github.com/systemd/systemd/pull/39021
-  '01184496a2b518f33c56b5803549f27fa8f226fe'
-
-  # basic/efivars: read EFI variables using one read(), not two #38864
-  # https://github.com/systemd/systemd/pull/38864
-  '9db9d6806e398465a6366dfc5bdde2e24338ac29~1..4125e0c3db9fd8a2102781674db7aae263714aec'
-
-  # udev,login: update ACL on static device nodes #39071
-  '41c4a69653f7ca48a449de172e73acd43eda81a4~1..2c762d90cfe7d67f10af87986ed2e6f0005eabfb'
-
-  # nspawn: don't try to connect to D-Bus when it's not necessary #39045
-  'c3d5f5f165ce7ccf8d57c4272c39d83a08279db7'
-
-  # measure: strip tpm 1.x remnants and make GetActivePcrBanks() work #39089
-  '496489c2a70b1675af679c1d33cee035fe7c9aff~1..b388fa20c735add38080a746fd831273820c93ac'
 )
 
 _reverts=(

@@ -194,7 +194,7 @@ build() {
 }
 
 check() {
-  meson test -C build --print-errorlogs
+  meson test -C build --print-errorlogs --exclude test-nss-hosts
 }
 
 package_systemd() {

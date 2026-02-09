@@ -18,8 +18,8 @@ pkgname=('systemd'
 # Upstream versioning is incompatible with pacman's version comparisons, one
 # way or another. We use proper version for pacman here (no dash for rc
 # release!), and change in source array below.
-pkgver=259
-pkgrel=2
+pkgver=259.1
+pkgrel=1
 arch=('x86_64')
 license=('LGPL-2.1-or-later')
 url='https://www.github.com/systemd/systemd'
@@ -61,7 +61,7 @@ source=("git+https://github.com/systemd/systemd#tag=v${pkgver/rc/-rc}?signed"
         '35-systemd-restart-marked.hook'
         '35-systemd-udev-reload.hook'
         '35-systemd-update.hook')
-sha512sums=('b7a0a2da92af8cc55ddb11e73e4bb635d359f0768d0b10c38ea696683dc6605202125541a2d271e9c1ae5aa79753c7b1f0d07e7aa1e2d29d986666056c42e619'
+sha512sums=('6d39209c4168c3de01399e4dbb7958961790e4c4e508cd1153038daa62620ab74bd14307237f738c2b22cb61c4c235826a48c18ce38dba3df2086a28deb0bad1'
             'ddb9401e47d0bf01874f255803a4b2167ec631484189d29d03694101fd9c77724e735f16d99c5f4ffd8061ae78839b2826ff0e0a925a6f0dbca25f2cfb271a82'
             'f64ddcf86b784d039830e3c26a0614eb65c2b33f52f4bf52f65aef5ec1fd20feda7af5f391bc83be9d74615325270ee02f2f1811e856c88c07a9a747e722d262'
             'b172ec1324291ad8021be95c5527c09a6d0a0c6d3bf6c227e90200cda99594cfc398eeb68d66f214a417aed0e11400e34597c1c777174dac02fb6ac568ed51bb'
@@ -164,6 +164,7 @@ build() {
     -Dman=enabled
     -Dselinux=disabled
     -Dsshdprivsepdir=/usr/share/empty.sshd
+    -Dsysupdated=enabled
     -Dvmlinux-h=provided
     -Dvmlinux-h-path=/usr/src/linux/vmlinux.h
 

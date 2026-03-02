@@ -18,7 +18,7 @@ pkgname=('systemd'
 # Upstream versioning is incompatible with pacman's version comparisons, one
 # way or another. We use proper version for pacman here (no dash for rc
 # release!), and change in source array below.
-pkgver=259.1
+pkgver=259.2
 pkgrel=1
 arch=('x86_64')
 license=('LGPL-2.1-or-later')
@@ -61,7 +61,7 @@ source=("git+https://github.com/systemd/systemd#tag=v${pkgver/rc/-rc}?signed"
         '35-systemd-restart-marked.hook'
         '35-systemd-udev-reload.hook'
         '35-systemd-update.hook')
-sha512sums=('6d39209c4168c3de01399e4dbb7958961790e4c4e508cd1153038daa62620ab74bd14307237f738c2b22cb61c4c235826a48c18ce38dba3df2086a28deb0bad1'
+sha512sums=('3384ec8c8e012f79d849a39d2e39be3b049661179f9cb9a327956b6ab4c3eee35e232b4abe9830b336c8632eaa6ab7a6ec95b69371afbc2f094c1a8771c45047'
             'ddb9401e47d0bf01874f255803a4b2167ec631484189d29d03694101fd9c77724e735f16d99c5f4ffd8061ae78839b2826ff0e0a925a6f0dbca25f2cfb271a82'
             'f64ddcf86b784d039830e3c26a0614eb65c2b33f52f4bf52f65aef5ec1fd20feda7af5f391bc83be9d74615325270ee02f2f1811e856c88c07a9a747e722d262'
             'b172ec1324291ad8021be95c5527c09a6d0a0c6d3bf6c227e90200cda99594cfc398eeb68d66f214a417aed0e11400e34597c1c777174dac02fb6ac568ed51bb'
@@ -324,7 +324,7 @@ package_systemd() {
 
 package_systemd-libs() {
   pkgdesc='systemd client libraries'
-  depends=('glibc' 'gcc-libs' 'libgcrypt' 'lz4' 'xz' 'zstd')
+  depends=('glibc' 'libgcc' 'libgcc_s.so' 'libgcrypt' 'lz4' 'xz'  'zstd')
   license+=(
     'CC0-1.0' # siphash
     'GPL-2.0-or-later WITH Linux-syscall-note' # src/basic/linux/*

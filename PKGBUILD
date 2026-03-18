@@ -18,7 +18,7 @@ pkgname=('systemd'
 # Upstream versioning is incompatible with pacman's version comparisons, one
 # way or another. We use proper version for pacman here (no dash for rc
 # release!), and change in source array below.
-pkgver=259.3
+pkgver=259.5
 pkgrel=1
 arch=('x86_64')
 license=('LGPL-2.1-or-later')
@@ -61,7 +61,7 @@ source=("git+https://github.com/systemd/systemd#tag=v${pkgver/rc/-rc}?signed"
         '35-systemd-restart-marked.hook'
         '35-systemd-udev-reload.hook'
         '35-systemd-update.hook')
-sha512sums=('78885e2f6e95bc99007493c97bc97ac93f27e6b18218097dd4a3a9d1edb8cb7c8ae130e15b71685fc3ee0324d8006721ae48097ec7a1878d46e9f4fa66604055'
+sha512sums=('9a08b35fd71b4377bac7ff6d592e3890006d3633665ec86c679665d7b2ece0ffcffc2ac3ff6477d288633aed2ca5a0051fde3391e880abc307339b43d974ef66'
             'ddb9401e47d0bf01874f255803a4b2167ec631484189d29d03694101fd9c77724e735f16d99c5f4ffd8061ae78839b2826ff0e0a925a6f0dbca25f2cfb271a82'
             'f64ddcf86b784d039830e3c26a0614eb65c2b33f52f4bf52f65aef5ec1fd20feda7af5f391bc83be9d74615325270ee02f2f1811e856c88c07a9a747e722d262'
             'b172ec1324291ad8021be95c5527c09a6d0a0c6d3bf6c227e90200cda99594cfc398eeb68d66f214a417aed0e11400e34597c1c777174dac02fb6ac568ed51bb'
@@ -99,8 +99,6 @@ if [ -f /.build/build.dist ] && [ -d /usr/src/packages/SOURCES ] &&  [ -d /usr/s
 fi
 
 _backports=(
-  # nspawn: allow cachestat systemcall
-  '93101e7ef04fe43c9c13b405047c36850a2f5382'
 )
 
 _reverts=(

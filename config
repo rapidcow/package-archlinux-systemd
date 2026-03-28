@@ -8,3 +8,5 @@
 	permission = rx
 [shell "www-data@rapidcow.org"]
 	permission = rx
+[shell "rapidcow@RCs-T480s.local"]
+	permission = rwsx
